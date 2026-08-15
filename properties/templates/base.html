@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site_name }} | {{ site_tagline }} in {{ site_location }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_name }} - trusted real estate &amp; property services in Sirkali, Tamil Nadu. Buy, sell or rent land, houses, flats and commercial properties.{% endblock %}">
+    <meta name="theme-color" content="#0f766e">
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'properties/css/styles.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+{% include 'partials/header.html' %}
+
+<main id="main-content">
+{% block content %}{% endblock %}
+</main>
+
+{% include 'partials/footer.html' %}
+{% include 'partials/whatsapp_button.html' %}
+
+<script src="{% static 'properties/js/main.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

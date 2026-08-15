@@ -1,0 +1,75 @@
+{% load property_tags %}
+<article class="property-card">
+    <a class="property-card-media" href="{% url 'properties:property_detail_slug' p.id p.title|slug %}" tabindex="-1" aria-hidden="true">
+        {% with img=p|primary_image %}
+            {% if img %}
+                <img src="{{ img.image.url }}" alt="" loading="lazy" decoding="async">
+            {% else %}
+                <div class="property-card-placeholder" role="img" aria-label="No image available for {{ p.title }}">
+                    <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11l9-8 9 8"/>
+                        <path d="M5 9.5V21h14V9.5"/>
+                        <path d="M9 21v-6h6v6"/>
+                        <path d="M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                    </svg>
+                    <span class="placeholder-text">Images coming soon</span>
+                </div>
+            {% endif %}
+        {% endwith %}
+        <span class="badge badge-type">{{ p.get_property_type_display }}</span>
+        <span class="badge badge-listing badge-listing-{{ p.listing_type }}">{{ p.get_listing_type_display }}</span>
+    </a>
+
+    <div class="property-card-body">
+        <h3 class="property-card-title">
+            <a href="{% url 'properties:property_detail_slug' p.id p.title|slug %}">{{ p.title }}</a>
+        </h3>
+        <p class="property-card-location">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ p|card_location|default:site_location }}
+        </p>
+        <p class="property-card-price">{{ p.price|indian_price }}</p>
+
+        <ul class="property-card-meta">
+            {% if p.is_land %}
+                {% if p.land_area %}
+                <li>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 3-3 4 4 5-6"/></svg>
+                    Land: {{ p.land_area }}
+                </li>
+                {% endif %}
+                {% if p.facing %}
+                <li>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v16"/><path d="M4 3v16h16"/><path d="M8 8v8M12 8v8M16 8v8"/></svg>
+                    Facing: {{ p.get_facing_display }}
+                </li>
+                {% endif %}
+            {% else %}
+                {% if p.bedrooms %}
+                <li>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8v6a2 2 0 0 0 2 2h2"/><path d="M18 16v-2"/><path d="M4 16v2h3v-2M17 16h3v2h-3"/><path d="M6 8h5l9 4h-5l-9-4Z"/></svg>
+                    {{ p.bedrooms }} Beds
+                </li>
+                {% endif %}
+                {% if p.bathrooms %}
+                <li>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v10a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4V7"/><path d="M6 7a2 2 0 0 1 4 0v3a2 2 0 1 1-4 0V7Z"/><path d="M10 7a2 2 0 0 1 4 0v3a2 2 0 1 1-4 0V7Z"/><path d="M14 7a2 2 0 0 1 4 0v3a2 2 0 1 1-4 0V7Z"/></svg>
+                    {{ p.bathrooms }} Baths
+                </li>
+                {% endif %}
+                {% if p.built_up_area %}
+                <li>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 3-3 4 4 5-6"/></svg>
+                    {{ p.built_up_area }} sqft
+                </li>
+                {% endif %}
+            {% endif %}
+            <li class="meta-status status-{{ p.status }}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                {{ p.get_status_display }}
+            </li>
+        </ul>
+
+        <a class="btn btn-gold btn-block" href="{% url 'properties:property_detail_slug' p.id p.title|slug %}">View Details</a>
+    </div>
+</article>

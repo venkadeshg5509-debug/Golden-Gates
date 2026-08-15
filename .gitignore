@@ -1,0 +1,18 @@
+# Environment variables - never commit secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+*.egg-info/
+
+# Django
+db.sqlite3
+/staticfiles/
+/media/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

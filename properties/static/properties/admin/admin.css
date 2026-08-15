@@ -1,0 +1,69 @@
+/* Property image widget previews */
+.property-image-preview {
+    display: block;
+    width: 200px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #f8f8f8;
+    margin: 4px 0 8px;
+}
+
+.property-image-preview-empty {
+    border: 2px dashed #bbb;
+    background: #fafafa
+        url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='1.5'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='M21 15l-5-5L5 21'/%3E%3C/svg%3E")
+        center / 48px no-repeat;
+}
+
+.property-image-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.property-image-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #ba2121;
+}
+
+/* Drag & drop zone */
+.property-drop-zone {
+    border: 2px dashed #79aec8;
+    border-radius: 8px;
+    background: #f5fbfe;
+    color: #447e9b;
+    padding: 24px 16px;
+    margin: 12px 0;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.property-drop-zone:hover {
+    background: #e8f4fb;
+}
+
+.property-drop-zone-active {
+    background: #d8eefb;
+    border-color: #205067;
+}
+
+.property-drop-zone p {
+    margin: 6px 0 0;
+}
+
+.property-drop-zone-icon {
+    display: block;
+    font-size: 28px;
+    line-height: 1;
+}
+
+/* Hide bedroom/bathroom rows for land property types */
+.property-land-hidden {
+    display: none !important;
+}

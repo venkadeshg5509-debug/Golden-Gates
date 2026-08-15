@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us | {{ site_name }}{% endblock %}
+{% block meta_description %}Learn about Golden Gates, a trusted Sirkali-based real estate service helping families and businesses buy, sell and rent land, houses and commercial properties across Tamil Nadu.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="About {{ site_name }}">
+<meta property="og:description" content="A local real estate service built on trust, honesty and deep knowledge of Sirkali, Tamil Nadu.">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+    <div class="container">
+        <p class="hero-eyebrow">Our story</p>
+        <h1 class="page-hero-title">About {{ site_name }}</h1>
+        <p class="page-hero-sub">A local real estate service built on trust, honesty and a deep knowledge of Sirkali.</p>
+    </div>
+</section>
+
+<section class="local-stats" aria-label="Golden Gates by the numbers">
+    <div class="container local-stats-grid">
+        {% for stat in local_stats %}
+        <div class="local-stat reveal">
+            <span class="local-stat-num">{{ stat.num }}</span>
+            <span class="local-stat-label">{{ stat.label }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="about-grid reverse">
+            <div class="about-media">
+                <div class="about-frame">
+                    <div class="about-frame-inner">
+                        <span class="about-badge">Our promise</span>
+                        <svg viewBox="0 0 24 24" width="120" height="120" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                        <p>Honest advice.<br>Fair prices.<br>No pressure.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="about-content">
+                <p class="section-eyebrow">Who we are</p>
+                <h2 class="section-title">Rooted in Sirkali, Serving Tamil Nadu</h2>
+                <p>{{ site_name }} is a locally owned real estate service based in Sirkali, Tamil Nadu. We connect families and businesses with the right land, homes and commercial spaces - across Sirkali, Mayiladuthurai, Nagapattinam and surrounding areas.</p>
+                <p>Because our team lives and works here, we understand the local market, the documents and the paperwork involved in every deal. We bring that knowledge to every client, whether you are buying your first plot, selling a family home or renting out a shop.</p>
+                <ul class="about-list">
+                    <li>Personally verified listings - we visit what we advertise</li>
+                    <li>Clear, honest pricing with no hidden surprises</li>
+                    <li>Help with legal checks, documentation and registration</li>
+                    <li>Support for buyers, sellers, landlords and tenants</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-tint">
+    <div class="container">
+        <div class="section-head center">
+            <p class="section-eyebrow">Where we work</p>
+            <h2 class="section-title">Areas We Serve</h2>
+            <p class="section-desc">Based in Sirkali, we arrange site visits and handle sales across the Nagapattinam district and nearby towns.</p>
+        </div>
+        <ul class="area-pills">
+            {% for area in served_areas %}
+            <li><a class="area-pill" href="{% url 'properties:properties' %}?location={{ area|urlencode }}">{{ area }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head center">
+            <p class="section-eyebrow">How we help</p>
+            <h2 class="section-title">What We Offer</h2>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+                </span>
+                <h3 class="feature-title">Buy &amp; Sell</h3>
+                <p class="feature-text">Carefully sourced land, houses and flats, with honest valuations and smooth transfers.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                </span>
+                <h3 class="feature-title">Rentals</h3>
+                <p class="feature-text">Residential and commercial rentals matched to your budget, with clear agreements.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13l2 2 4-4"/></svg>
+                </span>
+                <h3 class="feature-title">Paperwork Support</h3>
+                <p class="feature-text">Guidance with title checks, encumbrance and registration so you buy with confidence.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-tint">
+    <div class="container">
+        <div class="section-head center">
+            <p class="section-eyebrow">Simple by design</p>
+            <h2 class="section-title">How We Work</h2>
+            <p class="section-desc">A straightforward process, the same every time. No jargon, no pressure.</p>
+        </div>
+        <div class="process-grid">
+            {% for item in process_steps %}
+            <div class="process-card reveal">
+                <span class="process-step" aria-hidden="true">{{ item.step }}</span>
+                <h3 class="process-title">{{ item.title }}</h3>
+                <p class="process-text">{{ item.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container cta-inner">
+        <h2 class="cta-title">Talk to a Local Expert</h2>
+        <p class="cta-text">Whether you are buying, selling or renting, we are happy to help with honest advice.</p>
+        <div class="cta-actions">
+            <a class="btn btn-gold" href="{% url 'properties:contact' %}">Contact Us</a>
+            {% if whatsapp_url %}
+            <a class="btn btn-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

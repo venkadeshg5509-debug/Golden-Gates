@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load property_tags %}
+{% load static %}
+
+{% block title %}Land, Houses &amp; Properties for Sale in Sirkali | {{ site_name }}{% endblock %}
+{% block meta_description %}Buy, sell or rent verified land, houses, flats, villas and commercial properties in Sirkali, Tamil Nadu. Golden Gates - honest local real estate advice with full paperwork support.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site_name }} | {{ site_tagline }} in {{ site_location }}">
+<meta property="og:description" content="Find your dream property in Sirkali, Tamil Nadu. Verified land, houses, flats and commercial properties for sale and rent.">
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-media" aria-hidden="true">
+        <img class="hero-img" src="{% static 'images/hero.jpg' %}" alt="" width="625" height="350">
+        <div class="hero-overlay"></div>
+    </div>
+    <div class="container hero-inner">
+        <p class="hero-eyebrow">Sirkali &middot; Mayiladuthurai &middot; Nagapattinam</p>
+        <h1 class="hero-title">Find Your Dream Property<br><span class="hero-accent">in {{ site_location }}</span></h1>
+        <p class="hero-subtitle">Verified land, houses, flats and commercial spaces for sale and rent - priced honestly, served with local trust.</p>
+
+        <form class="search-panel" action="{% url 'properties:properties' %}" method="get" role="search">
+            <div class="search-field">
+                <label for="search-keyword">Keyword</label>
+                <input id="search-keyword" type="search" name="q" placeholder="Area, property or keyword" autocomplete="off">
+            </div>
+            <div class="search-field">
+                <label for="search-type">Property Type</label>
+                <select id="search-type" name="property_type">
+                    <option value="">All Types</option>
+                    {% for value, label in property_types %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="search-field">
+                <label for="search-listing">Purpose</label>
+                <select id="search-listing" name="listing_type">
+                    <option value="">Buy / Rent</option>
+                    {% for value, label in listing_types %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-gold btn-search" type="submit">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                Search Properties
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="section" id="featured">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-eyebrow">Hand-picked for you</p>
+                <h2 class="section-title">Featured Properties</h2>
+            </div>
+            <a class="btn btn-outline" href="{% url 'properties:properties' %}">View All Properties</a>
+        </div>
+
+        {% if featured_properties %}
+        <div class="card-grid">
+            {% for p in featured_properties %}
+                {% include 'partials/property_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">New properties are on the way. Check back soon or enquire with our team.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section section-tint" id="categories">
+    <div class="container">
+        <div class="section-head center">
+            <p class="section-eyebrow">Browse by category</p>
+            <h2 class="section-title">Property Categories</h2>
+            <p class="section-desc">Whatever you are looking for - from a farm land to a family home - we can help.</p>
+        </div>
+        <div class="category-grid">
+            {% for value, label in property_types %}
+            <a class="category-tile" href="{% url 'properties:properties' %}?property_type={{ value }}">
+                <span class="category-icon" aria-hidden="true">
+                    {% if value == 'land_plot' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01M9 13h.01M9 17h.01M13 11h.01M17 13h.01M17 17h.01"/></svg>
+                    {% elif value == 'residential_house' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+                    {% elif value == 'apartment_flat' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/></svg>
+                    {% elif value == 'villa' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l6-5 6 5v11"/><path d="M11 8v.01"/><path d="M5 21h5v-4h4v4h5"/></svg>
+                    {% elif value == 'commercial_property' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3v19"/><path d="M20 21V9l-8 2"/><path d="M2 21h20"/><path d="M8 8h.01M8 12h.01M8 16h.01M14 13h.01M17 13h.01M17 17h.01"/></svg>
+                    {% elif value == 'agricultural_land' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-5 2-9 5-12l2 2c1 1-1 4-1 6 0 2 1 4 1 4"/><path d="M20 20c0-4-2-8-5-11"/><path d="M6 20h15"/><path d="M3 20h.01"/><path d="M12 20V9"/></svg>
+                    {% elif value == 'farm_land' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V9l6-4 6 4v12"/><path d="M9 9h.01M9 13h.01M9 17h.01"/><path d="M15 13h.01M15 17h.01"/></svg>
+                    {% elif value == 'commercial_land' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/><path d="M12 22V3"/></svg>
+                    {% else %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+                    {% endif %}
+                </span>
+                <span class="category-name">{{ label }}</span>
+                <span class="category-link">Explore <span aria-hidden="true">&rarr;</span></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="why-us">
+    <div class="container">
+        <div class="section-head center">
+            <p class="section-eyebrow">Why Golden Gates</p>
+            <h2 class="section-title">Why Choose Golden Gates</h2>
+        </div>
+        <div class="feature-grid">
+            {% for item in why_us %}
+            <div class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    {% if item.icon == 'shield' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    {% elif item.icon == 'map' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {% elif item.icon == 'handshake' %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="M21 3l-9.5 9.5"/><path d="M3 7v8l6 6 2-2"/></svg>
+                    {% else %}
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+                    {% endif %}
+                </span>
+                <h3 class="feature-title">{{ item.title }}</h3>
+                <p class="feature-text">{{ item.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-tint" id="about-home">
+    <div class="container about-grid">
+        <div class="about-media">
+            <div class="about-frame">
+                <div class="about-frame-inner">
+                    <span class="about-badge">Since the beginning</span>
+                    <img class="about-logo-img" src="{% static 'images/logo.png' %}" alt="Golden Gates Real Estate" width="2000" height="2000">
+                    <p>{{ site_name }}<br>{{ site_tagline }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="about-content">
+            <p class="section-eyebrow">About us</p>
+            <h2 class="section-title">A Local Name You Can Trust</h2>
+            <p>{{ site_name }} is a Sirkali-based real estate service helping families and businesses find the right land, home or commercial space - without the pushy sales.</p>
+            <p>Because we live and work here, we know the streets, the paperwork and the real market value. That means honest advice, clear pricing and a smooth experience from first visit to final registration.</p>
+            <ul class="about-list">
+                <li>Verified listings across Sirkali and nearby towns</li>
+                <li>Support with legal checks and documentation</li>
+                <li>Guidance for both buyers and sellers</li>
+            </ul>
+            <a class="btn btn-gold" href="{% url 'properties:about' %}">More About Us</a>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container cta-inner">
+        <h2 class="cta-title">Looking for a Property?</h2>
+        <p class="cta-text">Tell us what you need and our team will find the right options for you - free and no obligation.</p>
+        <div class="cta-actions">
+            <a class="btn btn-gold" href="{% url 'properties:contact' %}">Send an Enquiry</a>
+            {% if whatsapp_url %}
+            <a class="btn btn-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="contact-home">
+    <div class="container">
+        <div class="section-head center">
+            <p class="section-eyebrow">Get in touch</p>
+            <h2 class="section-title">Contact Us</h2>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                <h3>Visit Us</h3>
+                <p>{{ site_location }}</p>
+            </div>
+            <div class="contact-card">
+                <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg></span>
+                <h3>Call Us</h3>
+                <p><a href="tel:{{ whatsapp_number }}">{{ whatsapp_number }}</a></p>
+            </div>
+            <div class="contact-card">
+                <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></span>
+                <h3>WhatsApp</h3>
+                <p><a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Chat with us instantly</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

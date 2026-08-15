@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load property_tags %}
+
+{% block title %}Properties for Sale &amp; Rent | {{ site_name }}{% endblock %}
+{% block meta_description %}Browse verified properties for sale and rent in Sirkali, Tamil Nadu. Filter land, houses, flats, villas and commercial spaces by type, price, area, bedrooms and status.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="Properties for Sale &amp; Rent | {{ site_name }}">
+<meta property="og:description" content="Verified land, houses, flats and commercial properties for sale and rent in Sirkali, Tamil Nadu.">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+    <div class="container">
+        <p class="hero-eyebrow">Golden Gates listings</p>
+        <h1 class="page-hero-title">Properties in {{ site_location }}</h1>
+        <p class="page-hero-sub">Verified properties for sale and rent{% if has_filters %} matching your filters{% endif %}. {% if result_count %}{{ result_count }} listing{{ result_count|pluralize }}{% endif %}.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+
+        <button class="btn btn-outline filters-toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filter-sidebar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z"/></svg>
+            Filters
+        </button>
+
+        <div class="listing-layout">
+
+            <aside class="filter-sidebar" id="filter-sidebar">
+                <form class="filter-form" method="get" action="{% url 'properties:properties' %}">
+                    <h2 class="filter-title">Search &amp; Filters</h2>
+
+                    <div class="filter-group">
+                        <label for="f-q">Keyword</label>
+                        <input id="f-q" type="search" name="q" value="{{ active_q }}" placeholder="Title, area or keyword" autocomplete="off">
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="f-location">Location</label>
+                        <input id="f-location" type="search" name="location" value="{{ active_location }}" placeholder="City, district or street" autocomplete="off">
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="f-type">Property Type</label>
+                        <select id="f-type" name="property_type">
+                            <option value="">All Types</option>
+                            <option value="land" {% if active_property_type == 'land' %}selected{% endif %}>All Land / Plots</option>
+                            {% for value, label in property_types %}
+                            <option value="{{ value }}" {% if active_property_type == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="f-listing">Sale / Rent</label>
+                        <select id="f-listing" name="listing_type">
+                            <option value="">Buy or Rent</option>
+                            {% for value, label in listing_types %}
+                            <option value="{{ value }}" {% if active_listing == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="f-status">Status</label>
+                        <select id="f-status" name="status">
+                            <option value="">Any Status</option>
+                            {% for value, label in statuses %}
+                            <option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="f-beds">Bedrooms (minimum)</label>
+                        <select id="f-beds" name="bedrooms">
+                            <option value="">Any</option>
+                            {% for n in bedroom_options %}
+                            <option value="{{ n }}" {% if active_bedrooms == n|stringformat:"s" %}selected{% endif %}>{{ n }}+ Beds</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <fieldset class="filter-group">
+                        <legend>Price</legend>
+                        <div class="filter-range">
+                            <input type="number" name="price_min" value="{{ active_price_min }}" placeholder="Min ₹" min="0" step="10000" aria-label="Minimum price">
+                            <span class="filter-range-sep" aria-hidden="true">&ndash;</span>
+                            <input type="number" name="price_max" value="{{ active_price_max }}" placeholder="Max ₹" min="0" step="10000" aria-label="Maximum price">
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Area</legend>
+                        <div class="filter-range">
+                            <input type="number" name="area_min" value="{{ active_area_min }}" placeholder="Min area" min="0" step="0.5" aria-label="Minimum area">
+                            <span class="filter-range-sep" aria-hidden="true">&ndash;</span>
+                            <input type="number" name="area_max" value="{{ active_area_max }}" placeholder="Max area" min="0" step="0.5" aria-label="Maximum area">
+                        </div>
+                    </fieldset>
+
+                    <div class="filter-group">
+                        <label for="f-sort">Sort By</label>
+                        <select id="f-sort" name="sort">
+                            <option value="newest" {% if active_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                            <option value="price_asc" {% if active_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_desc" {% if active_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="area" {% if active_sort == 'area' %}selected{% endif %}>Largest Area</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-gold btn-block" type="submit">Apply Filters</button>
+                    <a class="btn btn-outline btn-block filter-clear-btn" href="{% url 'properties:properties' %}">Clear All Filters</a>
+                </form>
+            </aside>
+
+            <div class="listing-results">
+                <div class="results-head">
+                    <p class="results-count">{{ result_count }} listing{{ result_count|pluralize }} found</p>
+                    {% if has_filters %}
+                    <a class="filter-clear" href="{% url 'properties:properties' %}">Clear all filters &times;</a>
+                    {% endif %}
+                </div>
+
+                {% if page_obj.object_list %}
+                <div class="card-grid">
+                    {% for p in page_obj.object_list %}
+                        {% include 'partials/property_card.html' %}
+                    {% endfor %}
+                </div>
+
+                {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="pagination" aria-label="Property pages">
+                    {% if page_obj.has_previous %}
+                    <a class="page-link" href="?{{ filter_qs }}{% if filter_qs %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+                    {% else %}
+                    <span class="page-link disabled">&laquo; Previous</span>
+                    {% endif %}
+
+                    <span class="page-indicator">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                    <a class="page-link" href="?{{ filter_qs }}{% if filter_qs %}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next &raquo;</a>
+                    {% else %}
+                    <span class="page-link disabled">Next &raquo;</span>
+                    {% endif %}
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="empty-state">
+                    <h2>No properties found</h2>
+                    <p>Try adjusting your filters, or contact us and we will find the right property for you.</p>
+                    <div class="empty-actions">
+                        <a class="btn btn-gold" href="{% url 'properties:properties' %}">Clear All Filters</a>
+                        {% if whatsapp_url %}
+                        <a class="btn btn-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
