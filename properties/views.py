@@ -2,16 +2,20 @@ from decimal import Decimal
 from urllib.parse import quote
 
 from django.conf import settings
+from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import urlencode
 from django.utils.text import slugify
 
 from .forms import (
+    MAX_SUBMISSION_IMAGES,
     ContactEnquiryForm,
     PropertyEnquiryForm,
+    SellPropertyForm,
 )
 from .models import (
     LAND_PROPERTY_TYPES,
@@ -20,7 +24,9 @@ from .models import (
     Property,
     PropertyImage,
     PropertyStatus,
+    PropertySubmission,
     PropertyType,
+    SubmissionStatus,
 )
 
 PROPERTIES_PER_PAGE = 12
@@ -357,6 +363,91 @@ def contact(request):
             'served_areas': SERVED_AREAS,
         },
     )
+
+
+def _save_property_submission(form):
+    """Persist a validated SellPropertyForm.
+
+    Creates the unpublished ``Property`` (status PENDING, not published),
+    uploads the submitted images to Supabase as ``PropertyImage`` rows, then
+    records the owner contact details on a ``PropertySubmission``. If anything
+    fails mid-way the already-uploaded Supabase objects are deleted so no
+    orphans are left behind.
+    """
+    data = form.cleaned_data
+    images = data.pop('images', None) or []
+    saved_image_names = []
+
+    with transaction.atomic():
+        prop = Property.objects.create(
+            title=data['title'],
+            property_type=data['property_type'],
+            listing_type=ListingType.FOR_SALE,
+            status=PropertyStatus.PENDING,
+            is_published=False,
+            location=(data.get('location') or '').strip(),
+            price=data.get('price'),
+            land_area=data.get('land_area'),
+            built_up_area=data.get('built_up_area'),
+            bedrooms=data.get('bedrooms'),
+            bathrooms=data.get('bathrooms'),
+            facing=(data.get('facing') or ''),
+            description=(data.get('description') or ''),
+        )
+
+        try:
+            for index, image in enumerate(images):
+                record = PropertyImage.objects.create(
+                    property=prop,
+                    image=image,
+                    is_primary=(index == 0),
+                    sort_order=index,
+                )
+                if record.image and record.image.name:
+                    saved_image_names.append(record.image.name)
+        except Exception:
+            for name in saved_image_names:
+                try:
+                    default_storage.delete(name)
+                except Exception:
+                    pass
+            raise
+
+        submission = PropertySubmission.objects.create(
+            property=prop,
+            owner_name=data['owner_name'],
+            owner_mobile=data['owner_mobile'],
+            owner_whatsapp=data.get('owner_whatsapp') or '',
+            address=(data.get('address') or '').strip(),
+            status=SubmissionStatus.PENDING,
+        )
+
+    return submission
+
+
+def sell_property(request):
+    form = SellPropertyForm(
+        request.POST or None,
+        request.FILES or None,
+    )
+    submitted = None
+    if request.method == 'POST':
+        if form.is_valid():
+            try:
+                submitted = _save_property_submission(form)
+            except Exception:
+                form.add_error(
+                    None,
+                    'Sorry, we could not save your submission right now. '
+                    'Please try again in a few minutes.',
+                )
+
+    return render(request, 'sell_property.html', {
+        'form': form,
+        'submitted': submitted,
+        'page_title': 'Sell Your Property',
+        'max_submission_images': MAX_SUBMISSION_IMAGES,
+    })
 
 
 def robots_txt(request):

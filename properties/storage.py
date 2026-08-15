@@ -79,6 +79,7 @@ class SupabaseStorage(Storage):
 
     def _save(self, name, content):
         self._require_config()
+        name = name.replace('\\', '/')
         content.seek(0)
         data = content.read()
         content_type = (
@@ -119,16 +120,39 @@ class SupabaseStorage(Storage):
         )
         return f"{self.base_url}{response.json().get('signedURL', '')}"
 
+    def _info(self, name):
+        directory, sep, filename = name.rpartition('/')
+        if sep:
+            prefix = f'{directory}/'
+            target = filename
+        else:
+            prefix = ''
+            target = name
+        response = self._api(
+            'POST',
+            f'object/list/{self.bucket}',
+            json={
+                'prefix': prefix,
+                'limit': 1000,
+                'sortBy': {'column': 'name', 'order': 'asc'},
+            },
+        )
+        for item in response.json() or []:
+            if item.get('name') == target:
+                return item
+        return None
+
     def exists(self, name):
         try:
-            self._api('POST', f'object/info/{self.bucket}/{quote(name)}')
-            return True
+            return self._info(name) is not None
         except IOError:
             return False
 
     def size(self, name):
-        response = self._api('POST', f'object/info/{self.bucket}/{quote(name)}')
-        return int(response.json().get('metadata', {}).get('size', 0))
+        item = self._info(name)
+        if item is None:
+            raise FileNotFoundError(name)
+        return int(item.get('metadata', {}).get('size', 0))
 
     def delete(self, name):
         if not name:

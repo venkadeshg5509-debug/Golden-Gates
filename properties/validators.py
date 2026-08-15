@@ -17,6 +17,13 @@ validate_property_image_extension = FileExtensionValidator(
     allowed_extensions=ALLOWED_EXTENSIONS
 )
 
+# Public "Sell Your Property" submissions accept only JPG/JPEG/PNG.
+SUBMISSION_ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png']
+
+validate_submission_image_extension = FileExtensionValidator(
+    allowed_extensions=SUBMISSION_ALLOWED_EXTENSIONS
+)
+
 
 def normalize_phone(value):
     """Normalize a phone number to a plain 10-digit Indian mobile number.

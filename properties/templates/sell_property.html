@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Sell Your Property | {{ site_name }}{% endblock %}
+{% block meta_description %}List your property with {{ site_name }} in {{ site_location }}. Submit land, house, flat or commercial property for sale - our team reviews every listing before it goes live.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sell Your Property | {{ site_name }}">
+<meta property="og:description" content="Submit your property for sale with {{ site_name }} in {{ site_location }}. Free listing review by our local team.">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+    <div class="container">
+        <p class="hero-eyebrow">Sell with {{ site_name }}</p>
+        <h1 class="page-hero-title">Sell Your Property</h1>
+        <p class="page-hero-sub">Tell us about your land, house, flat or commercial property. Our local {{ site_location }} team verifies every listing before it goes live - no spam, no hidden fees.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="contact-layout">
+
+            <div class="contact-info-col">
+                <div class="contact-info-card">
+                    <h2 class="section-title">How it works</h2>
+                    <ul class="contact-detail-list">
+                        <li class="contact-detail">
+                            <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+                            <div>
+                                <strong>1. Submit your details</strong>
+                                <p>Fill in the form with photos - it takes a few minutes.</p>
+                            </div>
+                        </li>
+                        <li class="contact-detail">
+                            <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+                            <div>
+                                <strong>2. We review it</strong>
+                                <p>Our team verifies the property and photos within a day.</p>
+                            </div>
+                        </li>
+                        <li class="contact-detail">
+                            <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/></svg></span>
+                            <div>
+                                <strong>3. It goes live</strong>
+                                <p>Approved listings appear on the site with a dedicated page.</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="contact-note">Prefer to talk? Call or WhatsApp us and we will list it for you.</p>
+                    {% if whatsapp_url %}
+                    <a class="btn btn-whatsapp btn-block" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="contact-form-col">
+                {% if submitted %}
+                <div class="alert-success" role="status">
+                    <h2>Thank you, {{ submitted.owner_name }}!</h2>
+                    <p>Your property <strong>{{ submitted.property.title }}</strong> has been received and is <strong>pending review</strong> by our team. We usually approve listings within one business day.</p>
+                    <ul class="success-summary">
+                        <li><span>Reference</span><strong>Submission #{{ submitted.pk }}</strong></li>
+                        <li><span>Property</span><strong>{{ submitted.property.title }}</strong></li>
+                        <li><span>Type</span><strong>{{ submitted.property.get_property_type_display }}</strong></li>
+                        <li><span>Images</span><strong>{{ submitted.property.images.count }}</strong></li>
+                        <li><span>Status</span><strong>Pending review</strong></li>
+                    </ul>
+                    <p>Have questions about your submission?</p>
+                    {% if whatsapp_url %}
+                    <a class="btn btn-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+                    {% endif %}
+                    <p><a href="{% url 'properties:sell_property' %}">Submit another property</a></p>
+                </div>
+                {% else %}
+                <form class="contact-form" method="post" action="{% url 'properties:sell_property' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <h2 class="section-title">Property Details</h2>
+                    {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.owner_name.id_for_label }}">{{ form.owner_name.label }} *</label>
+                            {{ form.owner_name }}
+                            {% for error in form.owner_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.owner_mobile.id_for_label }}">{{ form.owner_mobile.label }} *</label>
+                            {{ form.owner_mobile }}
+                            {% for error in form.owner_mobile.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.owner_whatsapp.id_for_label }}">{{ form.owner_whatsapp.label }}</label>
+                            {{ form.owner_whatsapp }}
+                            {% for error in form.owner_whatsapp.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.property_type.id_for_label }}">{{ form.property_type.label }} *</label>
+                            {{ form.property_type }}
+                            {% for error in form.property_type.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.title.id_for_label }}">{{ form.title.label }} *</label>
+                            {{ form.title }}
+                            {% for error in form.title.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
+                            {{ form.location }}
+                            {% for error in form.location.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+                        {{ form.address }}
+                        {% for error in form.address.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.price.id_for_label }}">{{ form.price.label }}</label>
+                            {{ form.price }}
+                            {% for error in form.price.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.facing.id_for_label }}">{{ form.facing.label }}</label>
+                            {{ form.facing }}
+                            {% for error in form.facing.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.land_area.id_for_label }}">{{ form.land_area.label }}</label>
+                            {{ form.land_area }}
+                            {% for error in form.land_area.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.built_up_area.id_for_label }}">{{ form.built_up_area.label }}</label>
+                            {{ form.built_up_area }}
+                            {% for error in form.built_up_area.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.bedrooms.id_for_label }}">{{ form.bedrooms.label }}</label>
+                            {{ form.bedrooms }}
+                            {% for error in form.bedrooms.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.bathrooms.id_for_label }}">{{ form.bathrooms.label }}</label>
+                            {{ form.bathrooms }}
+                            {% for error in form.bathrooms.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% for error in form.description.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.images.id_for_label }}">{{ form.images.label }}</label>
+                        {{ form.images }}
+                        <p class="form-help">Add up to {{ max_submission_images }} photos. Supported: JPG, JPEG or PNG (max 5 MB each).</p>
+                        {% for error in form.images.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <button class="btn btn-gold btn-block" type="submit">Submit for Review</button>
+                    <p class="form-help" style="text-align:center;margin-top:.8rem;">Your listing only goes live after our team approves it.</p>
+                </form>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

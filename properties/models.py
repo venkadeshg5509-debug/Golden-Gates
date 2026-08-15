@@ -10,7 +10,6 @@ from .validators import (
     validate_property_image_size,
 )
 
-
 def property_image_upload_to(instance, filename):
     """Build a unique storage path under the property folder.
 
@@ -248,3 +247,60 @@ class Enquiry(models.Model):
 
     def __str__(self):
         return f'{self.name} - {self.get_enquiry_type_display()}'
+
+
+class SubmissionStatus(models.TextChoices):
+    PENDING = 'pending', 'Pending'
+    APPROVED = 'approved', 'Approved'
+    REJECTED = 'rejected', 'Rejected'
+
+
+class PropertySubmission(models.Model):
+    """A public "Sell Your Property" submission.
+
+    The submitted property details are stored as a real, unpublished
+    ``Property`` (with ``PropertyImage`` rows uploaded to Supabase Storage).
+    Only an admin approval flips the property to published, so pending
+    submissions never appear on the public site. Owner contact details live
+    here; everything property-related is reused from ``Property``.
+    """
+
+    property = models.OneToOneField(
+        Property,
+        on_delete=models.CASCADE,
+        related_name='submission',
+        null=True,
+        blank=True,
+        help_text='The unpublished Property record created from this submission.',
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=SubmissionStatus.choices,
+        default=SubmissionStatus.PENDING,
+        help_text='New submissions start as Pending and only appear on the '
+                  'website once approved.',
+    )
+    owner_name = models.CharField(max_length=150)
+    owner_mobile = models.CharField(
+        max_length=16,
+        validators=[validate_phone],
+        help_text='10-digit Indian mobile number.',
+    )
+    owner_whatsapp = models.CharField(
+        max_length=16,
+        blank=True,
+        validators=[validate_phone],
+        help_text='Optional WhatsApp number. Leave blank to use the mobile number.',
+    )
+    address = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Property submission'
+        verbose_name_plural = 'Property submissions'
+
+    def __str__(self):
+        title = self.property.title if self.property else 'New submission'
+        return f'{self.owner_name} - {title}'

@@ -1,8 +1,23 @@
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
 
-from .models import LAND_PROPERTY_TYPES, Enquiry, Property, PropertyImage
-from .validators import normalize_phone
-from .widgets import AdminPropertyImageWidget
+from .models import (
+    Facing,
+    LAND_PROPERTY_TYPES,
+    Enquiry,
+    Property,
+    PropertyImage,
+    PropertyType,
+)
+from .validators import (
+    normalize_phone,
+    validate_property_image_content,
+    validate_property_image_size,
+    validate_submission_image_extension,
+)
+from .widgets import AdminPropertyImageWidget, MultiFileInput
+
+MAX_SUBMISSION_IMAGES = 12
 
 
 class PropertyForm(forms.ModelForm):
@@ -124,3 +139,170 @@ class PropertyEnquiryForm(EnquiryForm):
                 'rows': 4,
             }),
         }
+
+
+class SellPropertyForm(forms.Form):
+    """Public "Sell Your Property" form.
+
+    Owner contact details live on the submission; property details become an
+    unpublished ``Property`` (plus ``PropertyImage`` rows) once saved.
+    """
+
+    owner_name = forms.CharField(
+        max_length=150,
+        label='Owner Name',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Your full name',
+            'autocomplete': 'name',
+        }),
+    )
+    owner_mobile = forms.CharField(
+        max_length=16,
+        label='Mobile Number',
+        widget=forms.TextInput(attrs={
+            'placeholder': '10-digit mobile number',
+            'autocomplete': 'tel',
+            'inputmode': 'tel',
+        }),
+    )
+    owner_whatsapp = forms.CharField(
+        max_length=16,
+        required=False,
+        label='WhatsApp Number',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Optional - same as mobile if blank',
+            'autocomplete': 'tel',
+            'inputmode': 'tel',
+        }),
+    )
+    title = forms.CharField(
+        max_length=200,
+        label='Property Title',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'e.g. 2BHK house in Sirkali town',
+        }),
+    )
+    property_type = forms.ChoiceField(
+        choices=[('', 'Select a property type')] + PropertyType.choices,
+        label='Property Type',
+    )
+    location = forms.CharField(
+        max_length=255,
+        required=False,
+        label='Location',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Area, town or locality',
+        }),
+    )
+    address = forms.CharField(
+        required=False,
+        label='Address',
+        widget=forms.Textarea(attrs={
+            'placeholder': 'Full address of the property (optional)',
+            'rows': 3,
+        }),
+    )
+    price = forms.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        required=False,
+        label='Price (₹)',
+        widget=forms.NumberInput(attrs={
+            'placeholder': 'Expected price in rupees',
+        }),
+    )
+    land_area = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        label='Land Area',
+        widget=forms.NumberInput(attrs={
+            'placeholder': 'In cents / acres / sqft',
+        }),
+    )
+    built_up_area = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        label='Built-up Area (sqft)',
+        widget=forms.NumberInput(attrs={'placeholder': 'In square feet'}),
+    )
+    bedrooms = forms.IntegerField(
+        min_value=0,
+        required=False,
+        label='Bedrooms',
+        widget=forms.NumberInput(attrs={'min': 0}),
+    )
+    bathrooms = forms.IntegerField(
+        min_value=0,
+        required=False,
+        label='Bathrooms',
+        widget=forms.NumberInput(attrs={'min': 0}),
+    )
+    facing = forms.ChoiceField(
+        choices=[('', 'Select facing (optional)')] + Facing.choices,
+        required=False,
+        label='Facing',
+    )
+    description = forms.CharField(
+        required=False,
+        label='Description',
+        widget=forms.Textarea(attrs={
+            'placeholder': 'Tell buyers about the property...',
+            'rows': 5,
+        }),
+    )
+    images = forms.Field(
+        required=False,
+        label='Property Images',
+        widget=MultiFileInput(attrs={
+            'accept': 'image/jpeg,image/png',
+        }),
+    )
+
+    def clean_owner_mobile(self):
+        value = (self.cleaned_data.get('owner_mobile') or '').strip()
+        normalized = normalize_phone(value)
+        if normalized is None:
+            raise forms.ValidationError(
+                'Enter a valid 10-digit Indian mobile number '
+                '(e.g. 9876543210 or +91 98765 43210).'
+            )
+        return normalized
+
+    def clean_owner_whatsapp(self):
+        value = (self.cleaned_data.get('owner_whatsapp') or '').strip()
+        if not value:
+            return ''
+        normalized = normalize_phone(value)
+        if normalized is None:
+            raise forms.ValidationError(
+                'Enter a valid 10-digit Indian mobile number '
+                '(e.g. 9876543210 or +91 98765 43210).'
+            )
+        return normalized
+
+    def clean_images(self):
+        try:
+            files = self.files.getlist('images')
+        except AttributeError:
+            files = self.files.get('images') or []
+            if isinstance(files, UploadedFile):
+                files = [files]
+        if len(files) > MAX_SUBMISSION_IMAGES:
+            raise forms.ValidationError(
+                f'You can upload a maximum of {MAX_SUBMISSION_IMAGES} images.'
+            )
+        for file in files:
+            validate_submission_image_extension(file)
+            validate_property_image_size(file)
+            validate_property_image_content(file)
+        return files
+
+    def clean(self):
+        cleaned = super().clean()
+        # Land/plot types never have bedrooms or bathrooms.
+        if cleaned.get('property_type') in LAND_PROPERTY_TYPES:
+            cleaned['bedrooms'] = None
+            cleaned['bathrooms'] = None
+        return cleaned

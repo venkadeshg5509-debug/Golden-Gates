@@ -1,7 +1,31 @@
+from urllib.parse import quote
+
 from django import template
+from django.conf import settings
+from django.templatetags.static import static
 from django.utils.text import slugify
 
 register = template.Library()
+
+
+def _placeholder_image_url():
+    """URL of the safe fallback image shown when no property image exists."""
+    return static('images/property-placeholder.svg')
+
+
+def _supabase_public_url(name):
+    """Build the direct public Supabase URL for a stored file name.
+
+    Replicates the public-URL logic used by the Supabase storage backend so
+    templates always reference the real object URL (never /media/ or local
+    paths). Extensions like .jpg/.jpeg/.png are passed through as-is.
+    """
+    base = getattr(settings, 'SUPABASE_URL', '').rstrip('/')
+    bucket = getattr(settings, 'SUPABASE_STORAGE_BUCKET', 'property-images')
+    name = str(name or '').strip()
+    if not base or not bucket or not name:
+        return ''
+    return f'{base}/storage/v1/object/public/{bucket}/{quote(name)}'
 
 
 @register.filter
@@ -19,6 +43,33 @@ def primary_image(property_obj):
         if image.is_primary:
             return image
     return images[0] if images else None
+
+
+@register.filter
+def image_url(image_obj):
+    """Direct public Supabase URL for a PropertyImage, or the fallback image.
+
+    Returns the real Supabase public object URL when the image record has an
+    uploaded file, otherwise the safe placeholder so <img> never has an empty
+    or broken src. Never falls back to /media/ or local paths.
+    """
+    if image_obj is None:
+        return _placeholder_image_url()
+    name = getattr(getattr(image_obj, 'image', None), 'name', '')
+    url = _supabase_public_url(name)
+    return url or _placeholder_image_url()
+
+
+@register.filter
+def property_image_url(property_obj):
+    """Direct public Supabase URL for a property's primary (or first) image.
+
+    Handles missing images, properties with no primary image flag, and
+    multiple PropertyImage records. Always returns a usable URL.
+    """
+    if property_obj is None:
+        return _placeholder_image_url()
+    return image_url(primary_image(property_obj))
 
 
 @register.filter

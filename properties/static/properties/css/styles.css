@@ -909,6 +909,8 @@ main [id] { scroll-margin-top: calc(var(--header-h) + 1.25rem); }
 }
 .form-error { color: #b3261e; font-size: .82rem; margin: 0; }
 .form-errors { color: #b3261e; margin-bottom: 1rem; }
+.form-help { color: var(--muted); font-size: .82rem; margin: .3rem 0 0; }
+.form-group input[type="file"] { padding: .55rem; background: var(--bg); }
 
 .alert-success {
   text-align: center;

@@ -1,6 +1,12 @@
 from django import forms
 
 
+class MultiFileInput(forms.FileInput):
+    """File input that accepts multiple files on a single upload field."""
+
+    allow_multiple_selected = True
+
+
 class AdminPropertyImageWidget(forms.ClearableFileInput):
     """File input with a thumbnail preview for property images.
 

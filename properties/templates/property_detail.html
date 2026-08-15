@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ property.title }}">
 <meta property="og:description" content="{{ property.get_property_type_display }} {{ property.get_listing_type_display|lower }} - {{ property.price|indian_price }}{% if property|card_location %}, {{ property|card_location }}{% endif %}">
-{% with img=property|primary_image %}
-{% if img %}<meta property="og:image" content="{{ img.image.url }}">{% endif %}
+{% with image_url=property|property_image_url %}
+<meta property="og:image" content="{{ image_url }}">
 {% endwith %}
 {% endblock %}
 
@@ -33,14 +33,14 @@
                 <div class="gallery" data-gallery>
                     <div class="gallery-main">
                         {% with primary=property|primary_image %}
-                        <img class="gallery-main-img" data-gallery-main src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:property.title }}">
+                        <img class="gallery-main-img" data-gallery-main src="{{ primary|image_url }}" alt="{{ primary.alt_text|default:property.title }}">
                         {% endwith %}
                     </div>
                     {% if images|length > 1 %}
                     <div class="gallery-thumbs">
                         {% for img in images %}
-                        <button type="button" class="gallery-thumb {% if img.is_primary %}active{% endif %}" data-gallery-thumb="{{ img.image.url }}" data-alt="{{ img.alt_text|default:property.title }}" aria-label="Show image {{ forloop.counter }} of {{ images|length }}">
-                            <img src="{{ img.image.url }}" alt="" loading="lazy">
+                        <button type="button" class="gallery-thumb {% if img.is_primary %}active{% endif %}" data-gallery-thumb="{{ img|image_url }}" data-alt="{{ img.alt_text|default:property.title }}" aria-label="Show image {{ forloop.counter }} of {{ images|length }}">
+                            <img src="{{ img|image_url }}" alt="" loading="lazy">
                         </button>
                         {% endfor %}
                     </div>

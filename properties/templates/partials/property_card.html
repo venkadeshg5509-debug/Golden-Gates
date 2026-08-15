@@ -1,20 +1,8 @@
 {% load property_tags %}
 <article class="property-card">
     <a class="property-card-media" href="{% url 'properties:property_detail_slug' p.id p.title|slug %}" tabindex="-1" aria-hidden="true">
-        {% with img=p|primary_image %}
-            {% if img %}
-                <img src="{{ img.image.url }}" alt="" loading="lazy" decoding="async">
-            {% else %}
-                <div class="property-card-placeholder" role="img" aria-label="No image available for {{ p.title }}">
-                    <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 11l9-8 9 8"/>
-                        <path d="M5 9.5V21h14V9.5"/>
-                        <path d="M9 21v-6h6v6"/>
-                        <path d="M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
-                    </svg>
-                    <span class="placeholder-text">Images coming soon</span>
-                </div>
-            {% endif %}
+        {% with image_url=p|property_image_url %}
+        <img src="{{ image_url }}" alt="{{ p.title }}" loading="lazy" decoding="async">
         {% endwith %}
         <span class="badge badge-type">{{ p.get_property_type_display }}</span>
         <span class="badge badge-listing badge-listing-{{ p.listing_type }}">{{ p.get_listing_type_display }}</span>
